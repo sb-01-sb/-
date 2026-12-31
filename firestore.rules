@@ -1,0 +1,262 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (
+          request.auth.token.email_verified == true &&
+          request.auth.token.email == 'lewislewadna10238@gmail.com'
+        ) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isSafeUrl(url) {
+      return url is string && url.size() <= 500 && (
+        url == '' ||
+        url.matches('^/src/assets/[a-zA-Z0-9_\\-/\\.]+$') ||
+        url.matches('^https?://.*$')
+      );
+    }
+
+    function isHexColor(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    // --- Validation Blueprints ---
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'brandName', 'themeMode', 'backgroundColor', 'backgroundImageUrl',
+          'backgroundOverlayOpacity', 'backgroundBlur', 'backgroundParallax',
+          'accentColor', 'fontStyle', 'musicEnabled', 'musicSource',
+          'ambientTrackId', 'musicUrl', 'musicTitle', 'musicArtist',
+          'musicDefaultVolume', 'heroKicker', 'heroTitle', 'heroSubtitle',
+          'heroLocation', 'heroCtaLabel', 'heroImageUrl', 'metrics',
+          'marqueeItems', 'aboutKicker', 'aboutTitle', 'aboutParagraphs',
+          'contactEmail', 'footerCopyright', 'sectionOrder', 'visibleSections',
+          'guestbookTitle', 'guestbookSubtitle', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'brandName', 'themeMode', 'backgroundColor', 'backgroundImageUrl',
+          'backgroundOverlayOpacity', 'backgroundBlur', 'backgroundParallax',
+          'accentColor', 'fontStyle', 'musicEnabled', 'musicSource',
+          'ambientTrackId', 'musicUrl', 'musicTitle', 'musicArtist',
+          'musicDefaultVolume', 'heroKicker', 'heroTitle', 'heroSubtitle',
+          'heroLocation', 'heroCtaLabel', 'heroImageUrl', 'metrics',
+          'marqueeItems', 'aboutKicker', 'aboutTitle', 'aboutParagraphs',
+          'contactEmail', 'footerCopyright', 'sectionOrder', 'visibleSections',
+          'guestbookTitle', 'guestbookSubtitle', 'updatedAt'
+        ]) &&
+        data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 30 &&
+        data.themeMode in ['light', 'dark'] &&
+        isHexColor(data.backgroundColor) &&
+        isSafeUrl(data.backgroundImageUrl) &&
+        data.backgroundOverlayOpacity is number && data.backgroundOverlayOpacity >= 0 && data.backgroundOverlayOpacity <= 0.92 &&
+        data.backgroundBlur is bool &&
+        data.backgroundParallax is bool &&
+        isHexColor(data.accentColor) &&
+        data.fontStyle in ['serif', 'sans'] &&
+        data.musicEnabled is bool &&
+        data.musicSource in ['ambient', 'url'] &&
+        data.ambientTrackId in ['morning_mist', 'rainy_vinyl', 'quiet_tide'] &&
+        isSafeUrl(data.musicUrl) &&
+        data.musicTitle is string && data.musicTitle.size() <= 80 &&
+        data.musicArtist is string && data.musicArtist.size() <= 60 &&
+        data.musicDefaultVolume is number && data.musicDefaultVolume >= 0 && data.musicDefaultVolume <= 1 &&
+        data.heroKicker is string && data.heroKicker.size() <= 60 &&
+        data.heroTitle is string && data.heroTitle.size() >= 1 && data.heroTitle.size() <= 80 &&
+        data.heroSubtitle is string && data.heroSubtitle.size() <= 280 &&
+        data.heroLocation is string && data.heroLocation.size() <= 60 &&
+        data.heroCtaLabel is string && data.heroCtaLabel.size() <= 30 &&
+        isSafeUrl(data.heroImageUrl) &&
+        data.metrics is list && data.metrics.size() <= 4 && (data.metrics.size() == 0 || data.metrics[0] is map) &&
+        data.marqueeItems is list && data.marqueeItems.size() <= 8 && (data.marqueeItems.size() == 0 || data.marqueeItems[0] is string) &&
+        data.aboutKicker is string && data.aboutKicker.size() <= 60 &&
+        data.aboutTitle is string && data.aboutTitle.size() >= 1 && data.aboutTitle.size() <= 100 &&
+        data.aboutParagraphs is list && data.aboutParagraphs.size() <= 6 && (data.aboutParagraphs.size() == 0 || data.aboutParagraphs[0] is string) &&
+        data.contactEmail is string && data.contactEmail.size() <= 100 &&
+        data.footerCopyright is string && data.footerCopyright.size() <= 100 &&
+        data.sectionOrder is list && data.sectionOrder.size() <= 6 &&
+        data.sectionOrder.hasOnly(['hero', 'metrics', 'works', 'about', 'modules', 'guestbook']) &&
+        data.visibleSections is list && data.visibleSections.size() <= 6 &&
+        data.visibleSections.hasOnly(['hero', 'metrics', 'works', 'about', 'modules', 'guestbook']) &&
+        data.guestbookTitle is string && data.guestbookTitle.size() <= 80 &&
+        data.guestbookSubtitle is string && data.guestbookSubtitle.size() <= 220 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkItem(data) {
+      return data.keys().hasAll([
+          'title', 'subtitle', 'category', 'year', 'client',
+          'description', 'imageUrl', 'linkUrl', 'layout',
+          'sortOrder', 'isVisible', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'subtitle', 'category', 'year', 'client',
+          'description', 'imageUrl', 'linkUrl', 'layout',
+          'sortOrder', 'isVisible', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.subtitle is string && data.subtitle.size() <= 120 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 30 &&
+        data.year is string && data.year.size() >= 1 && data.year.size() <= 16 &&
+        data.client is string && data.client.size() <= 60 &&
+        data.description is string && data.description.size() <= 1200 &&
+        isSafeUrl(data.imageUrl) &&
+        isSafeUrl(data.linkUrl) &&
+        data.layout in ['featured', 'standard'] &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 999 &&
+        data.isVisible is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPageModule(data) {
+      return data.keys().hasAll([
+          'type', 'kicker', 'title', 'body', 'imageUrl',
+          'entries', 'sortOrder', 'isVisible', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'type', 'kicker', 'title', 'body', 'imageUrl',
+          'entries', 'sortOrder', 'isVisible', 'createdAt', 'updatedAt'
+        ]) &&
+        data.type in ['quote', 'split', 'timeline', 'links'] &&
+        data.kicker is string && data.kicker.size() <= 60 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.body is string && data.body.size() <= 1500 &&
+        isSafeUrl(data.imageUrl) &&
+        data.entries is list && data.entries.size() <= 10 && (data.entries.size() == 0 || data.entries[0] is map) &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 999 &&
+        data.isVisible is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGuestbookMessage(data) {
+      return data.keys().hasAll([
+          'authorName', 'location', 'content', 'mood',
+          'isHidden', 'isPinned', 'ownerReply', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorName', 'location', 'content', 'mood',
+          'isHidden', 'isPinned', 'ownerReply', 'createdAt', 'updatedAt'
+        ]) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 40 &&
+        data.location is string && data.location.size() <= 40 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 600 &&
+        data.mood in ['共鸣', '灵感', '问候', '合作'] &&
+        data.isHidden is bool &&
+        data.isPinned is bool &&
+        data.ownerReply is string && data.ownerReply.size() <= 400 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSiteDocument(data) {
+      return data.keys().hasAll([
+          'title', 'fileName', 'format', 'sizeBytes',
+          'content', 'excerpt', 'contentHash', 'isVisible',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'fileName', 'format', 'sizeBytes',
+          'content', 'excerpt', 'contentHash', 'isVisible',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160 &&
+        data.format in ['md', 'txt', 'json', 'csv', 'html'] &&
+        data.sizeBytes is number && data.sizeBytes >= 1 && data.sizeBytes <= 204800 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 200000 &&
+        data.excerpt is string && data.excerpt.size() <= 240 &&
+        data.contentHash is string && data.contentHash.size() == 64 && data.contentHash.matches('^[0-9a-fA-F]{64}$') &&
+        data.isVisible is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules (Auth -> Static Validation -> Relational Lookup) ---
+    match /site/{docId} {
+      allow get: if docId == 'main';
+      allow list: if false;
+      allow create: if isSignedIn() && docId == 'main' && isValidSiteConfig(incoming()) && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isValidSiteConfig(incoming()) && isSignedIn() && docId == 'main' && incoming().updatedAt == request.time && isAdmin();
+      allow delete: if isSignedIn() && docId == 'main' && isAdmin();
+    }
+
+    match /works/{workId} {
+      allow get: if isValidId(workId) && (existing().isVisible == true || isAdmin());
+      allow list: if existing().isVisible == true || isAdmin();
+      allow create: if isSignedIn() && isValidId(workId) && isValidWorkItem(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isValidWorkItem(incoming()) && isSignedIn() && isValidId(workId) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && isAdmin();
+      allow delete: if isSignedIn() && isValidId(workId) && isAdmin();
+    }
+
+    match /modules/{moduleId} {
+      allow get: if isValidId(moduleId) && (existing().isVisible == true || isAdmin());
+      allow list: if existing().isVisible == true || isAdmin();
+      allow create: if isSignedIn() && isValidId(moduleId) && isValidPageModule(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isValidPageModule(incoming()) && isSignedIn() && isValidId(moduleId) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && isAdmin();
+      allow delete: if isSignedIn() && isValidId(moduleId) && isAdmin();
+    }
+
+    match /documents/{docId} {
+      allow get: if isValidId(docId) && (existing().isVisible == true || isAdmin());
+      allow list: if existing().isVisible == true || isAdmin();
+      allow create: if isSignedIn() && isValidId(docId) && isValidSiteDocument(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time && isAdmin();
+      allow update: if isValidSiteDocument(incoming()) && isSignedIn() && isValidId(docId) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && isAdmin();
+      allow delete: if isSignedIn() && isValidId(docId) && isAdmin();
+    }
+
+    match /messages/{messageId} {
+      allow get: if isValidId(messageId) && (existing().isHidden == false || isAdmin());
+      allow list: if existing().isHidden == false || isAdmin();
+      allow create: if isValidId(messageId) &&
+        isValidGuestbookMessage(incoming()) &&
+        incoming().isHidden == false &&
+        incoming().isPinned == false &&
+        incoming().ownerReply == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidGuestbookMessage(incoming()) &&
+        isSignedIn() &&
+        isValidId(messageId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['isHidden', 'isPinned', 'ownerReply', 'updatedAt']) &&
+        incoming().authorName == existing().authorName &&
+        incoming().location == existing().location &&
+        incoming().content == existing().content &&
+        incoming().mood == existing().mood &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if isSignedIn() && isValidId(messageId) && isAdmin();
+    }
+
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

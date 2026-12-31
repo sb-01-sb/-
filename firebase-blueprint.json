@@ -1,0 +1,237 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Global visual settings, background customization, music configuration, profile copy, and section layout for the personal website.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "themeMode": { "type": "string", "enum": ["light", "dark"] },
+        "backgroundColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "maxLength": 7 },
+        "backgroundImageUrl": { "type": "string", "maxLength": 500 },
+        "backgroundOverlayOpacity": { "type": "number" },
+        "backgroundBlur": { "type": "boolean" },
+        "backgroundParallax": { "type": "boolean" },
+        "accentColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "maxLength": 7 },
+        "fontStyle": { "type": "string", "enum": ["serif", "sans"] },
+        "musicEnabled": { "type": "boolean" },
+        "musicSource": { "type": "string", "enum": ["ambient", "url"] },
+        "ambientTrackId": { "type": "string", "enum": ["morning_mist", "rainy_vinyl", "quiet_tide"] },
+        "musicUrl": { "type": "string", "maxLength": 500 },
+        "musicTitle": { "type": "string", "maxLength": 80 },
+        "musicArtist": { "type": "string", "maxLength": 60 },
+        "musicDefaultVolume": { "type": "number" },
+        "heroKicker": { "type": "string", "maxLength": 60 },
+        "heroTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "heroSubtitle": { "type": "string", "maxLength": 280 },
+        "heroLocation": { "type": "string", "maxLength": 60 },
+        "heroCtaLabel": { "type": "string", "maxLength": 30 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "metrics": { "type": "array", "description": "Up to 4 key metric entries ({value, label})." },
+        "marqueeItems": { "type": "array", "description": "Up to 8 divider marquee keywords." },
+        "aboutKicker": { "type": "string", "maxLength": 60 },
+        "aboutTitle": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "aboutParagraphs": { "type": "array", "description": "Up to 6 biography paragraphs." },
+        "contactEmail": { "type": "string", "maxLength": 100 },
+        "footerCopyright": { "type": "string", "maxLength": 100 },
+        "sectionOrder": { "type": "array", "description": "Ordered list of section keys (hero, metrics, works, about, modules, guestbook)." },
+        "visibleSections": { "type": "array", "description": "Visible subset of section keys." },
+        "guestbookTitle": { "type": "string", "maxLength": 80 },
+        "guestbookSubtitle": { "type": "string", "maxLength": 220 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandName",
+        "themeMode",
+        "backgroundColor",
+        "backgroundImageUrl",
+        "backgroundOverlayOpacity",
+        "backgroundBlur",
+        "backgroundParallax",
+        "accentColor",
+        "fontStyle",
+        "musicEnabled",
+        "musicSource",
+        "ambientTrackId",
+        "musicUrl",
+        "musicTitle",
+        "musicArtist",
+        "musicDefaultVolume",
+        "heroKicker",
+        "heroTitle",
+        "heroSubtitle",
+        "heroLocation",
+        "heroCtaLabel",
+        "heroImageUrl",
+        "metrics",
+        "marqueeItems",
+        "aboutKicker",
+        "aboutTitle",
+        "aboutParagraphs",
+        "contactEmail",
+        "footerCopyright",
+        "sectionOrder",
+        "visibleSections",
+        "guestbookTitle",
+        "guestbookSubtitle",
+        "updatedAt"
+      ]
+    },
+    "WorkItem": {
+      "title": "WorkItem",
+      "description": "A portfolio showcase project displayed in the bento gallery.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subtitle": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "year": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "client": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "linkUrl": { "type": "string", "maxLength": 500 },
+        "layout": { "type": "string", "enum": ["featured", "standard"] },
+        "sortOrder": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "category",
+        "year",
+        "client",
+        "description",
+        "imageUrl",
+        "linkUrl",
+        "layout",
+        "sortOrder",
+        "isVisible",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PageModule": {
+      "title": "PageModule",
+      "description": "A custom freeform page module configurable by the website owner.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["quote", "split", "timeline", "links"] },
+        "kicker": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "body": { "type": "string", "maxLength": 1500 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "entries": { "type": "array", "description": "Up to 10 structured items ({label, detail, url})." },
+        "sortOrder": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "type",
+        "kicker",
+        "title",
+        "body",
+        "imageUrl",
+        "entries",
+        "sortOrder",
+        "isVisible",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GuestbookMessage": {
+      "title": "GuestbookMessage",
+      "description": "A public visitor guestbook entry with no personal email or phone stored.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "location": { "type": "string", "maxLength": 40 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "mood": { "type": "string", "enum": ["共鸣", "灵感", "问候", "合作"] },
+        "isHidden": { "type": "boolean" },
+        "isPinned": { "type": "boolean" },
+        "ownerReply": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorName",
+        "location",
+        "content",
+        "mood",
+        "isHidden",
+        "isPinned",
+        "ownerReply",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteDocument": {
+      "title": "SiteDocument",
+      "description": "A manually imported local document managed inside the personal site workflow.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "format": { "type": "string", "enum": ["md", "txt", "json", "csv", "html"] },
+        "sizeBytes": { "type": "number" },
+        "content": { "type": "string", "minLength": 1, "maxLength": 200000 },
+        "excerpt": { "type": "string", "maxLength": 240 },
+        "contentHash": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[0-9a-fA-F]{64}$" },
+        "isVisible": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "fileName",
+        "format",
+        "sizeBytes",
+        "content",
+        "excerpt",
+        "contentHash",
+        "isVisible",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator UID roster for owner-only editorial permissions.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site/main": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Singleton site appearance, audio, profile copy, and section layout configuration."
+    },
+    "/works/{workId}": {
+      "schema": { "$ref": "#/entities/WorkItem" },
+      "description": "Showcase portfolio projects."
+    },
+    "/modules/{moduleId}": {
+      "schema": { "$ref": "#/entities/PageModule" },
+      "description": "Editable custom page modules."
+    },
+    "/documents/{docId}": {
+      "schema": { "$ref": "#/entities/SiteDocument" },
+      "description": "Manually imported local text documents."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/GuestbookMessage" },
+      "description": "Public guestbook messages with owner moderation."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin allowlist documents."
+    }
+  }
+}

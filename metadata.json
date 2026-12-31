@@ -1,0 +1,8 @@
+{
+  "name": "林栖 个人空间",
+  "description": "一个前沿视觉风格的可自由编辑个人网站，支持可视化内容编辑、自定义背景与背景音乐、流畅动效以及开放游客留言板。",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
